@@ -1,12 +1,22 @@
 <div align="center">
 
-# 🎙️ Emotion Recognition from Speech
+<img src="https://capsule-render.vercel.app/api?type=waving&color=gradient&height=180&section=header&text=Speech%20Emotion%20AI&fontSize=42&animation=fadeIn" width="100%" alt="Speech Emotion AI"/>
 
-**CodeAlpha Machine Learning Internship**
+<img src="https://readme-typing-svg.demolab.com?font=Fira+Code&size=22&pause=1000&center=true&vCenter=true&width=600&lines=Emotion+Recognition+from+Speech;CNN+%2B+BiLSTM+%2B+Attention;CodeAlpha+ML+Internship+Task+2" alt="Animated title"/>
 
-AI • Deep Learning • Speech Processing
+[![Live Demo](https://img.shields.io/badge/Live_Demo-Open_App-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)](YOUR_APP_LINK)
+
+![Tests](https://github.com/Manishkumar-107/CodeAlpha_EmotionRecognitionFromSpeech/actions/workflows/tests.yml/badge.svg)
+![Stars](https://img.shields.io/github/stars/Manishkumar-107/CodeAlpha_EmotionRecognitionFromSpeech?style=flat)
+![Forks](https://img.shields.io/github/forks/Manishkumar-107/CodeAlpha_EmotionRecognitionFromSpeech?style=flat)
+![Last commit](https://img.shields.io/github/last-commit/Manishkumar-107/CodeAlpha_EmotionRecognitionFromSpeech)
+![Repo size](https://img.shields.io/github/repo-size/Manishkumar-107/CodeAlpha_EmotionRecognitionFromSpeech)
+
+## 🛠️ Skills Used
+<img src="https://skillicons.dev/icons?i=py,pytorch,sklearn,git,github,githubactions" alt="Python, PyTorch, Scikit-learn, Git, GitHub, GitHub Actions"/>
 
 </div>
+
 
 ## 🎯 Objective
 Recognize human emotions (e.g., happy, angry, sad) from speech audio using deep learning.
@@ -64,3 +74,5 @@ The model is trained on acted English speech, so real-world accuracy may be lowe
 ⭐ Thanks for visiting my project!
 
 </div>
+
+<img src="https://capsule-render.vercel.app/api?type=waving&color=gradient&height=100&section=footer" width="100%" alt="footer"/>
