@@ -16,8 +16,26 @@ EMOJI = {"neutral": "😐", "happy": "😊", "sad": "😢", "angry": "😠",
 st.set_page_config(page_title="Speech Emotion AI", page_icon="🎙️", layout="centered")
 
 bars = "".join(f"<i style='animation-delay:{i * 0.09:.2f}s'></i>" for i in range(24))
+floating = "".join(
+    f"<img src='https://skillicons.dev/icons?i={name}' alt='' "
+    f"style='left:{5 + i * 16}%; animation-duration:{16 + i % 3 * 5}s; "
+    f"animation-delay:-{i * 4}s'>"
+    for i, name in enumerate(["py", "pytorch", "sklearn", "git", "github", "githubactions"]))
+
 st.markdown(f"""
 <style>
+.stApp {{background:linear-gradient(135deg,#0f0c29,#302b63,#4a1747,#0b3a53,#0f0c29);
+  background-size:400% 400%; animation:flow 18s ease infinite;}}
+[data-testid="stHeader"] {{background:transparent;}}
+.float {{position:fixed; inset:0; overflow:hidden; pointer-events:none; z-index:0;}}
+.float img {{position:absolute; bottom:-60px; width:46px; opacity:0;
+  animation:rise linear infinite;}}
+[data-testid="stMetric"] {{background:rgba(255,255,255,.08); border-radius:16px; padding:14px;
+  border:1px solid rgba(255,255,255,.18); backdrop-filter:blur(8px);
+  transition:transform .25s;}}
+[data-testid="stMetric"]:hover {{transform:translateY(-6px);}}
+@keyframes rise {{0% {{transform:translateY(0) rotate(0); opacity:0}}
+  10%,85% {{opacity:.35}} 100% {{transform:translateY(-110vh) rotate(360deg); opacity:0}}}}
 .hero {{text-align:center; padding:28px 16px; border-radius:20px; color:white;
   background:linear-gradient(120deg,#6a11cb,#2575fc,#ff4b8b,#6a11cb);
   background-size:300% 300%; animation:flow 9s ease infinite;}}
@@ -30,8 +48,9 @@ st.markdown(f"""
 @keyframes flow {{0%,100% {{background-position:0 50%}} 50% {{background-position:100% 50%}}}}
 @keyframes beat {{0%,100% {{height:12px}} 50% {{height:52px}}}}
 @keyframes pop {{from {{transform:scale(.3); opacity:0}} to {{transform:scale(1); opacity:1}}}}
-@media (prefers-reduced-motion: reduce) {{.hero, .eq i, .result {{animation:none}}}}
+@media (prefers-reduced-motion: reduce) {{.stApp, .hero, .eq i, .result, .float img {{animation:none}}}}
 </style>
+<div class="float">{floating}</div>
 <div class="hero"><h1>🎙️ Speech Emotion AI</h1>
 <p>Upload or record English speech and see the predicted emotion</p>
 <div class="eq">{bars}</div></div>
