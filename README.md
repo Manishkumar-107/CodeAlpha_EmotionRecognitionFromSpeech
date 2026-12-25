@@ -1,44 +1,66 @@
-# Emotion Recognition from Speech
+<div align="center">
 
-CodeAlpha Machine Learning Internship, Task 2.
+# 🎙️ Emotion Recognition from Speech
 
-Classifies speech into neutral, happy, sad, angry, fearful, disgust or surprised.
+**CodeAlpha Machine Learning Internship · Task 2**
 
-## Pipeline
-Audio → 16 kHz, silence trim, 3 s → MFCC + Δ + ΔΔ (120 features)
-→ 3 CNN blocks → BiLSTM → attention pooling → 7 classes
+AI • Deep Learning • Speech Processing
 
-## Highlights
-- **Speaker-independent split:** test voices are never heard during training
-- Waveform augmentation and SpecAugment
-- Class-weighted loss, label smoothing, early stopping
-- Accuracy, macro-F1, UAR and a confusion matrix
-- Command-line prediction and a Streamlit demo with microphone input
+</div>
 
-## Datasets
-Download any of these and unzip inside `data/`:
-- [RAVDESS](https://zenodo.org/records/1188976) (use `Audio_Speech_Actors_01-24.zip`)
-- [TESS](https://doi.org/10.5683/SP2/E8H2MF)
-- [EMO-DB](http://emodb.bilderbar.info/)
+## 🎯 Objective
+Recognize human emotions (e.g., happy, angry, sad) from speech audio using deep learning.
 
-RAVDESS or EMO-DB is required, because TESS has only two speakers and is used
-for training only. Check each dataset's licence before using it.
+## ✨ Key Features
+- 🎵 MFCC, delta and delta-delta audio features
+- 🤖 CNN + Bidirectional LSTM with attention
+- 🔀 Speaker-independent testing (test voices are never heard in training)
+- 🔊 Data augmentation (noise, gain, time shift, SpecAugment)
+- 🎤 Web demo with WAV upload and microphone recording
 
-## Run
+## 📂 Datasets
+The reported results use **[RAVDESS](https://zenodo.org/records/1188976)**.
+The code can also read [TESS](https://doi.org/10.5683/SP2/E8H2MF) and [EMO-DB](http://emodb.bilderbar.info/).
+
+## ⚙️ Technologies
+Python · PyTorch · Librosa · NumPy · Scikit-learn · Matplotlib · Streamlit
+
+## 🔄 Workflow
+Audio → Preprocessing → MFCC features → CNN + BiLSTM → Emotion
+
+## 🎭 Emotion Categories
+😊 Happy · 😢 Sad · 😠 Angry · 😐 Neutral · 😨 Fearful · 🤢 Disgust · 😲 Surprised
+
+## 🚀 How to Run
+Download the RAVDESS speech files into `data/`, then:
+
 ```bash
 pip install -r requirements.txt
 python -m ser.train --data data
-python -m ser.predict path/to/clip.wav
 streamlit run app.py
-python -m pytest -q
 ```
 
-## Results
-Fill in after training (values are in `outputs/metrics.json`).
+## 📊 Results
+Test set: 240 RAVDESS clips from unseen speakers.
 
 | Accuracy | Macro-F1 | UAR |
 |---|---|---|
-| – | – | – |
+| 46% | 0.44 | 0.47 |
 
-## Limitations
-The datasets are mostly acted speech, so real-world accuracy will be lower.
+Happy and sad are the hardest classes.
+
+![Confusion matrix](outputs/confusion_matrix.png)
+
+## ⚠️ Limitations
+The model is trained on acted English speech, so real-world accuracy may be lower.
+
+## 🔮 Future Enhancements
+- Improve accuracy with more data and pretrained speech models
+- Real-time streaming recognition
+- Support for multiple languages
+
+<div align="center">
+
+⭐ Thanks for visiting my project!
+
+</div>
