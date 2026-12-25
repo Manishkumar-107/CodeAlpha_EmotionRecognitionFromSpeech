@@ -2,7 +2,7 @@
 
 # 🎙️ Emotion Recognition from Speech
 
-**CodeAlpha Machine Learning Internship · Task 2**
+**CodeAlpha Machine Learning Internship**
 
 AI • Deep Learning • Speech Processing
 
