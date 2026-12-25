@@ -1,6 +1,8 @@
 """Web demo: streamlit run app.py"""
+import base64
 import hashlib
 import json
+import math
 from collections import Counter
 from pathlib import Path
 
@@ -15,6 +17,46 @@ EMOJI = {"neutral": "😐", "happy": "😊", "sad": "😢", "angry": "😠",
 
 st.set_page_config(page_title="Speech Emotion AI", page_icon="🎙️", layout="centered")
 
+def background():
+    """Animated SVG: speaker, sound waves, neural network and bars."""
+    def wave(amp, freq, phase):
+        pts = []
+        for i in range(87):
+            t = i / 86
+            y = 562 + amp * math.sin(math.pi * t) ** 2 * math.sin(freq * t + phase)
+            pts.append(f"{262 + i * 10},{y:.0f}")
+        return "M" + " L".join(pts)
+
+    svg = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" '
+           'preserveAspectRatio="xMidYMid slice"><rect width="1600" height="900" fill="#0d0b1e"/>'
+           '<path fill="#1b2a63" stroke="#7cc4ff" stroke-width="4" d="M0 190C130 190 225 260 232 350'
+           'C234 375 226 385 232 400L285 480Q292 500 245 506Q240 524 264 542L240 560L258 576'
+           'Q238 600 244 630Q250 682 185 672Q150 675 155 760L160 900L0 900Z"/>']
+    for color, amp, freq, dur in [("#ff6fa5", 110, 34, 3), ("#a97bff", 160, 25, 4),
+                                  ("#6fd3ff", 80, 47, 2.5)]:
+        frames = ";".join(wave(amp, freq, k * math.pi / 4) for k in range(9))
+        svg.append(f'<path fill="none" stroke="{color}" stroke-width="3" opacity=".75">'
+                   f'<animate attributeName="d" dur="{dur}s" repeatCount="indefinite" '
+                   f'values="{frames}"/></path>')
+    layers = [[(1150 + c * 60, 562 - (n - 1) * 30 + r * 60) for r in range(n)]
+              for c, n in enumerate([4, 5, 4, 2])]
+    for a, b in zip(layers, layers[1:]):
+        svg += [f'<line x1="{p[0]}" y1="{p[1]}" x2="{q[0]}" y2="{q[1]}" stroke="#8f7fd0" '
+                'opacity=".35"/>' for p in a for q in b]
+    for c, layer in enumerate(layers):
+        svg += [f'<circle cx="{x}" cy="{y}" r="9" fill="#d9a7ff"><animate attributeName="opacity" '
+                f'values=".25;1;.25" dur="1.8s" begin="{c * .3 + r * .1:.1f}s" '
+                'repeatCount="indefinite"/></circle>' for r, (x, y) in enumerate(layer)]
+    for i, color in enumerate(["#ff8a95", "#ffb765", "#5fb3b3", "#9b66d6"]):
+        h = [70, 190, 110, 150][i]
+        svg.append(f'<g transform="translate({1390 + i * 48} 670) scale(1 -1)">'
+                   f'<rect width="32" height="{h}" rx="4" fill="{color}"><animate '
+                   f'attributeName="height" values="{h};{h * .4:.0f};{h * 1.2:.0f};{h}" '
+                   f'dur="{2 + i * .4:.1f}s" repeatCount="indefinite"/></rect></g>')
+    svg.append("</svg>")
+    return base64.b64encode("".join(svg).encode()).decode()
+
+
 bars = "".join(f"<i style='animation-delay:{i * 0.09:.2f}s'></i>" for i in range(24))
 floating = "".join(
     f"<img src='https://skillicons.dev/icons?i={name}' alt='' "
@@ -24,8 +66,10 @@ floating = "".join(
 
 st.markdown(f"""
 <style>
-.stApp {{background:linear-gradient(135deg,#0f0c29,#302b63,#4a1747,#0b3a53,#0f0c29);
-  background-size:400% 400%; animation:flow 18s ease infinite;}}
+.stApp {{background:#0d0b1e url("data:image/svg+xml;base64,{background()}")
+  center/cover fixed no-repeat;}}
+.block-container {{background:rgba(13,11,30,.68); border-radius:24px; margin-top:40px;
+  padding:32px !important;}}
 [data-testid="stHeader"] {{background:transparent;}}
 .float {{position:fixed; inset:0; overflow:hidden; pointer-events:none; z-index:0;}}
 .float img {{position:absolute; bottom:-60px; width:46px; opacity:0;
@@ -98,11 +142,11 @@ if audio:
     st.line_chart(load_audio(audio)[::80], height=160)
     st.caption(f"Model input: {SAMPLE_RATE // 1000} kHz mono")
 
-if history:
-    st.subheader("📈 Live session statistics")
-    counts = Counter(e for e, _ in history.values())
-    a, b, c = st.columns(3)
-    a.metric("Clips analysed", len(history))
-    b.metric("Most common", counts.most_common(1)[0][0].title())
-    c.metric("Average confidence", f"{sum(p for _, p in history.values()) / len(history):.0%}")
-    st.bar_chart(dict(counts))
+st.subheader("📈 Live session statistics")
+counts = Counter(e for e, _ in history.values())
+a, b, c = st.columns(3)
+a.metric("Clips analysed", len(history))
+b.metric("Most common", counts.most_common(1)[0][0].title() if counts else "—")
+c.metric("Average confidence",
+         f"{sum(p for _, p in history.values()) / len(history):.0%}" if history else "—")
+st.bar_chart({e: counts.get(e, 0) for e in EMOJI})
