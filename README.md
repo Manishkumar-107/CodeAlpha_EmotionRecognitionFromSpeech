@@ -59,7 +59,8 @@ Test set: 240 RAVDESS clips from unseen speakers.
 
 Happy and sad are the hardest classes.
 
-![Confusion matrix](outputs/confusion_matrix.png)
+### Baseline confusion matrix
+![Baseline confusion matrix](outputs/confusion_matrix.png)
 
 ## ⚠️ Limitations
 The model is trained on acted English speech, so real-world accuracy may be lower.
