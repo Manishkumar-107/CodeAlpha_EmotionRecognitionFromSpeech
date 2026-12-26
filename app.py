@@ -18,7 +18,7 @@ from ser.features import load_audio
 HF_REPO = "YOUR_HF_USERNAME/speech-emotion-wavlm"
 BASE_MODEL = "microsoft/wavlm-base-plus"
 # Test scores of the uploaded model, from the finetune.py run
-SCORES = {"accuracy": 0.75, "macro_f1": 0.74, "uar": 0.74}
+SCORES = {"accuracy": 0.74, "macro_f1": 0.74, "uar": 0.74}
 
 EMOJI = {"neutral": "😐", "happy": "😊", "sad": "😢", "angry": "😠",
          "fearful": "😨", "disgust": "🤢", "surprised": "😲"}
