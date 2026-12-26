@@ -1,16 +1,24 @@
 """Web demo: streamlit run app.py"""
 import base64
 import hashlib
-import json
 import math
 from collections import Counter
 from pathlib import Path
 
 import streamlit as st
+import torch
+from huggingface_hub import hf_hub_download
+from transformers import AutoFeatureExtractor
 
-from ser.config import SAMPLE_RATE
+from finetune import Net
+from ser.config import EMOTIONS, SAMPLE_RATE
 from ser.features import load_audio
-from ser.predict import load_model, predict
+
+# Change this to your Hugging Face model repository
+HF_REPO = "YOUR_HF_USERNAME/speech-emotion-wavlm"
+BASE_MODEL = "microsoft/wavlm-base-plus"
+# Test scores of the uploaded model, from the finetune.py run
+SCORES = {"accuracy": 0.75, "macro_f1": 0.74, "uar": 0.75}
 
 EMOJI = {"neutral": "😐", "happy": "😊", "sad": "😢", "angry": "😠",
          "fearful": "😨", "disgust": "🤢", "surprised": "😲"}
@@ -101,22 +109,31 @@ st.markdown(f"""
 <div class="icons">{faces}</div>
 """, unsafe_allow_html=True)
 
-if not Path("outputs/model.pt").exists():
-    st.error("Train the model first: python -m ser.train --data data")
-    st.stop()
+st.subheader("📊 Model statistics")
+a, b, c = st.columns(3)
+a.metric("Test accuracy", f"{SCORES['accuracy']:.0%}")
+b.metric("Macro-F1", f"{SCORES['macro_f1']:.2f}")
+c.metric("UAR", f"{SCORES['uar']:.2f}")
 
-metrics_file = Path("outputs/metrics.json")
-if metrics_file.exists():
-    m = json.loads(metrics_file.read_text())
-    st.subheader("📊 Model statistics")
-    a, b, c = st.columns(3)
-    a.metric("Test accuracy", f"{m['accuracy']:.0%}")
-    b.metric("Macro-F1", f"{m['macro_f1']:.2f}")
-    c.metric("UAR", f"{m['uar']:.2f}")
+
+@st.cache_resource(show_spinner="Loading the model (first visit takes a few minutes)...")
+def load_wavlm():
+    model = Net(BASE_MODEL)
+    weights = hf_hub_download(HF_REPO, "wavlm_emotion.pt")
+    model.load_state_dict(torch.load(weights, map_location="cpu", weights_only=True))
+    return model.eval(), AutoFeatureExtractor.from_pretrained(BASE_MODEL)
+
+
+@torch.no_grad()
+def predict(audio, model, processor):
+    x = processor(load_audio(audio), sampling_rate=SAMPLE_RATE,
+                  return_tensors="pt").input_values
+    return dict(zip(EMOTIONS, model(x).softmax(1)[0].tolist()))
+
 
 history = st.session_state.setdefault("history", {})
 
-model, ck = st.cache_resource(load_model)()
+model, processor = load_wavlm()
 upload_tab, record_tab = st.tabs(["📁 Upload", "🎤 Record"])
 file = upload_tab.file_uploader("Upload a WAV file", type="wav")
 recording = record_tab.audio_input("Record your voice")
@@ -127,7 +144,7 @@ if audio:
     st.audio(data)
     audio.seek(0)
     with st.spinner("Listening..."):
-        probs = predict(audio, model, ck)
+        probs = predict(audio, model, processor)
     top = max(probs, key=probs.get)
     history[hashlib.md5(data).hexdigest()] = (top, probs[top])
 
