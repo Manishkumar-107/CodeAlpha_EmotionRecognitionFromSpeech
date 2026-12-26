@@ -7,3 +7,5 @@ scikit-learn
 matplotlib
 streamlit>=1.40
 pytest
+transformers
+huggingface_hub
