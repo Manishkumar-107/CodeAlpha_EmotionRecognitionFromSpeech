@@ -15,7 +15,7 @@ from ser.config import EMOTIONS, SAMPLE_RATE
 from ser.features import load_audio
 
 # Change this to your Hugging Face model repository
-HF_REPO = "YOUR_HF_USERNAME/speech-emotion-wavlm"
+HF_REPO = "Manish-107/speech-emotion-wavlm"
 BASE_MODEL = "microsoft/wavlm-base-plus"
 # Test scores of the uploaded model, from the finetune.py run
 SCORES = {"accuracy": 0.74, "macro_f1": 0.74, "uar": 0.74}
